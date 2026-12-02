@@ -60,7 +60,7 @@ void ejecutarCola() {
         }
 
         printf("Ejecutando comando: %s\n", actual->nombre);
-
+        
         actual->siguiente = pila;
         pila = actual;
     }
@@ -80,7 +80,45 @@ void deshacerComando() {
 
     free(actual);
 }
+//esa wea del 15 creo xdd, recurcion 
+void eventoRe(Grupo* actual, int num) {
+    if (actual == NULL) {
+        return; 
+    }printf("Evento %d | Tipo de sensor: %s | Valor: %.2f | Tiempo simulado: %d\n", num,
+           actual->eventos[0].tipo_sensor,
+           actual->eventos[0].valor,
+           actual->eventos[0].tiempo_simulado);
+    eventoRe(actual->siguiente, num + 1);
+}
+//búsqueda binaria
+int busquedaBi (float tabla[], int m, float clave) {
+    int ini = 0, fin = m - 1;
+    while (ini <= fin) {
+        int med = (ini + fin) / 2;
+        if (tabla[med] == clave) {
+            return med; 
+        } else if (tabla[med] < clave) {
+            ini = med + 1; 
+        } else {
+            fin = med - 1; 
+        }
+    }
+    return -1; 
+}
+//16 ordenaniento burbuja yay
+void BubbleLauncher(float* cae, int s){
+    for (int i= 0; i<s-1;i++ ){
+        for (int e=0; e<s-1-i; e++){
+            if (cae[e]<cae[e+1]){
+                float EIMMY=cae[e];
+                cae[e]=cae[e+1];
+                cae[e+1]=EIMMY;
+            }
+        }
+    }
+}
 
+//fin eso afuera xd
 
 int main(){
     int opcion;
@@ -95,7 +133,8 @@ int main(){
     float* Lec = lecturas;
     int contador = 0;
     Grupo* lista = NULL;
-
+    float calibraciones[]={10,15,20,25,30,35,40,45,50,55,60,65,70, 75,80,85,90,95};
+    int calibrar= 18;
     do {
         if (!primis){
             char respuesta[10];
@@ -103,6 +142,25 @@ int main(){
             scanf("%s", respuesta);
             if (strcmp(respuesta, "n") == 0 || strcmp(respuesta, "N") == 0 || strcmp (respuesta, "no") == 0 || strcmp(respuesta, "NO") == 0) {
                 printf("Generando reporte final...\n");
+            //reporte 
+                printf("Reporte final:\n");
+                if (contador==0){
+                    printf("No hay lecturas registradas\n");
+                }else{
+                    BubbleLauncher(lecturas,contador);
+                    printf("Lecturas ordenadas de mayor a menor\n");
+                    printf("Total de lecturas %d \n",contador);
+                for (int i=0; i<contador; i++){
+                    printf("  %d | %.2f\n", i + 1, lecturas[i]);
+                    }
+                }
+                printf("\nHistorial de Alertas\n");
+                if (lista == NULL) {
+                    printf("No hay alertas registradas.\n");
+                } else{
+                    eventoRe(lista, 1);
+                }
+            //reporte finalll
                 salida = 1;
                 break;
             }
@@ -115,6 +173,7 @@ int main(){
         printf("4. Enviar comando al actuador\n");
         printf("5. Deshacer ultimo comando\n");
         printf("6. Generar reporte final\n");
+        printf("7. Tabla de calibraciones\n");
         printf("0. Salir\n");
         printf("Ingresa tu opcion: ");
         
@@ -125,6 +184,26 @@ int main(){
             if (intentos_invalidos >= 3){
                 printf("Haz superado el límite de 3 intentos inválidos. Cerrando el programa...\n");
                 printf("Generando reporte final...\n");
+                //reporte final
+                printf("Reporte final:\n");
+                if (contador==0){
+                    printf("No hay lecturas registradas\n");
+                    
+                }else{
+                    BubbleLauncher(lecturas,contador);
+                    printf("Lecturas ordenadas de mayor a menor\n");
+                    printf("Total de lecturas %d \n",contador);
+                for (int i=0; i<contador; i++){
+                    printf("  %d | %.2f\n", i + 1, lecturas[i]);
+                   }
+                }
+                printf("\nHistorial de Alertas\n");
+                if (lista == NULL) {
+                    printf("No hay alertas registradas.\n");
+                    
+                } else{
+                    eventoRe(lista, 1);
+                }
                 break;
             }
             continue;
@@ -202,16 +281,9 @@ int main(){
                 scanf("%d", &op2);
 
                 if (op2 == 1) {
-                    Grupo* actual = lista;
-                    int num = 1;
-                    while (actual != NULL) {
-                        for (int i = 0; i < actual->cantidad_eventos; i++){
-                            printf("Evento %d | Tipo de sensor: %s | Valor: %.2f | Tiempo simulado: %d\n", num++, actual->eventos[i].tipo_sensor,
-                                actual->eventos[i].valor, actual->eventos[i].tiempo_simulado);
-                        }
-                        actual = actual->siguiente;
-                    }
-                } else if (op2 == 2) {
+                    eventoRe(lista, 1);
+                    
+                }else if (op2 == 2) {
                     char buscar_tipo[20];
                     printf("Ingresa el tipo de sensor a buscar: \n");
                     scanf("%s", buscar_tipo);
@@ -303,24 +375,70 @@ int main(){
         } else if (opcion == 6) {
 
             printf("Generando reporte final...\n");
+            printf("Reporte final:\n");
+            if (contador==0){
+                printf("No hay lecturas registradas\n");
+            }else{
+                BubbleLauncher(lecturas,contador);
+                printf("Lecturas ordenadas de mayor a menor\n");
+                 printf("Total de lecturas %d \n",contador);
+                for (int i=0; i<contador; i++){
+                    printf("  %d | %.2f\n", i + 1, lecturas[i]);
+                }
+            }
+            printf("\nHistorial de Alertas\n");
+            if (lista == NULL) {
+                printf("No hay alertas registradas.\n");
+                
+            } else{
+                eventoRe(lista, 1);
+            }
 
+        } else if (opcion == 7) {
+
+            float cofi;
+            printf("Ingresa el valor a buscar en la tabla de calibraciones\n");
+            scanf("%f",&cofi);
+            int eme = busquedaBi(calibraciones,calibrar,cofi);
+            if (eme != -1){
+                printf("Valor %.2f encontrado  %d.\n", cofi, eme);
+            } else {
+                printf("Valor %.2f no encontrado en la tabla.\n", cofi);
+            }
         } else if (opcion == 0) {
 
             printf("Saliendo del programa...\n");
 
-        } else {
+        }else {
             intentos_invalidos++;
             printf("Opción no válida. Por favor, intenta de nuevo.\n");
 
             if (intentos_invalidos >= 3){
                 printf("Haz superado el límite de 3 intentos inválidos. Cerrando el programa...\n");
                 printf("Generando reporte final...\n");
+                
+                printf("Reporte final:\n");
+                if (contador==0){
+                    printf("No hay lecturas registradas\n");
+                }else
+                    {BubbleLauncher(lecturas,contador);
+                    printf("Lecturas ordenadas de mayor a menor\n");
+                    printf("Total de lecturas %d \n",contador);
+                for (int i=0; i<contador; i++){
+                    printf("  %d | %.2f\n", i + 1, lecturas[i]);
+                }
+            }
+            printf("\nHistorial de Alertas\n");
+            if (lista == NULL) {
+                printf("No hay alertas registradas.\n");
+            } else{
+                eventoRe(lista, 1);
+            }
                 break;
             }
         }
 
     } while (!salida);
-
 
     Grupo* actual = lista;
     while (actual != NULL) {
@@ -344,4 +462,4 @@ int main(){
     }
 
     return 0;
-}
+} //espero que si fucione D:
