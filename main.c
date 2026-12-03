@@ -138,9 +138,27 @@ int main(){
     do {
         if (!primis){
             char respuesta[10];
+            int es_no = 0, intentos_sn = 0;
+            while (1){
             printf("¿Deseas realizar otra operación? (s/n): \n");
-            scanf("%s", respuesta);
-            if (strcmp(respuesta, "n") == 0 || strcmp(respuesta, "N") == 0 || strcmp (respuesta, "no") == 0 || strcmp(respuesta, "NO") == 0) {
+            scanf("%9s", respuesta);
+            if (strcmp(respuesta, "s") == 0 || strcmp(respuesta, "S") == 0 || strcmp(respuesta, "si") == 0 || strcmp(respuesta, "SI") == 0 || strcmp(respuesta, "Si") == 0) {
+                es_no = 0;
+                break;
+            } else if (strcmp(respuesta, "n") == 0 || strcmp(respuesta, "N") == 0 || strcmp (respuesta, "no") == 0 || strcmp(respuesta, "NO") == 0) {
+                es_no = 1;
+                break;
+            } else {
+                intentos_sn ++;
+                printf("Ingresa algo valido\n");
+                if (intentos_sn >= 3){
+                    printf("Haz superado el límite de 3 intentos invalidos. Cerrando el programa...\n");
+                    es_no = 1;
+                    break;
+                }
+            }
+        }
+        if (es_no){
                 printf("Generando reporte final...\n");
             //reporte 
                 printf("Reporte final:\n");
@@ -154,12 +172,28 @@ int main(){
                     printf("  %d | %.2f\n", i + 1, lecturas[i]);
                     }
                 }
-                printf("\nHistorial de Alertas\n");
-                if (lista == NULL) {
-                    printf("No hay alertas registradas.\n");
-                } else{
-                    eventoRe(lista, 1);
+            printf("\nHistorial de Alertas\n");
+            if (lista == NULL) {
+                printf("No hay alertas registradas.\n");
+                
+            } else{
+                eventoRe(lista, 1);
+            int c_presion = 0, c_aceite = 0, c_temp = 0, c_ruedas = 0, c_voltaje = 0;
+                Grupo* aux_rep = lista;
+                while (aux_rep != NULL) {
+                    for (int i = 0; i < aux_rep->cantidad_eventos; i++) {
+                        if (strcmp(aux_rep->eventos[i].tipo_sensor, "Presion") == 0) c_presion++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Aceite") == 0) c_aceite++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Temperatura") == 0) c_temp++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Ruedas") == 0) c_ruedas++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Voltaje") == 0) c_voltaje++;
+                    }
+                    aux_rep = aux_rep->siguiente;
                 }
+                printf("\nTotal por tipo de sensor:\n");
+                printf("Presion: %d | Aceite: %d | Temperatura: %d | Ruedas: %d | Voltaje: %d\n",
+                       c_presion, c_aceite, c_temp, c_ruedas, c_voltaje);
+            }
             //reporte finalll
                 salida = 1;
                 break;
@@ -197,27 +231,68 @@ int main(){
                     printf("  %d | %.2f\n", i + 1, lecturas[i]);
                    }
                 }
-                printf("\nHistorial de Alertas\n");
-                if (lista == NULL) {
-                    printf("No hay alertas registradas.\n");
-                    
-                } else{
-                    eventoRe(lista, 1);
+            printf("\nHistorial de Alertas\n");
+            if (lista == NULL) {
+                printf("No hay alertas registradas.\n");
+                
+            } else{
+                eventoRe(lista, 1);
+            int c_presion = 0, c_aceite = 0, c_temp = 0, c_ruedas = 0, c_voltaje = 0;
+                Grupo* aux_rep = lista;
+                while (aux_rep != NULL) {
+                    for (int i = 0; i < aux_rep->cantidad_eventos; i++) {
+                        if (strcmp(aux_rep->eventos[i].tipo_sensor, "Presion") == 0) c_presion++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Aceite") == 0) c_aceite++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Temperatura") == 0) c_temp++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Ruedas") == 0) c_ruedas++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Voltaje") == 0) c_voltaje++;
+                    }
+                    aux_rep = aux_rep->siguiente;
                 }
+                printf("\nTotal por tipo de sensor:\n");
+                printf("Presion: %d | Aceite: %d | Temperatura: %d | Ruedas: %d | Voltaje: %d\n",
+                       c_presion, c_aceite, c_temp, c_ruedas, c_voltaje);
+            }
                 break;
             }
             continue;
         }
-        if (opcion >= 0 && opcion <= 6){
+        if (opcion >= 0 && opcion <= 7){
             intentos_invalidos = 0;
         }
 
         if (opcion == 1) {
             // lectura del sensor
             if (contador < 100){
+                float valor_temp;
+                int intentos_lec = 0, entrada_val= 0;
+                while (1){
                 printf("Capturando lectura de sensor...\n");
-                printf("Ingresa el valor númerico: ");
-                scanf("%f", Lec);
+                printf("Ingresa el valor númerico (Máximo 1000): ");
+                if (scanf("%f", &valor_temp) != 1){
+                    intentos_lec++;
+                    printf("Entrada no valida. Ingresa un número correcto.\n");
+                    while (getchar() != '\n');
+                } else if (valor_temp > 1000.0f || valor_temp < -1000.0f){
+                    intentos_lec++;
+                    printf("El valor excede el límite permitido. \n");
+                    while (getchar() != '\n');
+                } else {
+                    while (getchar() != '\n');
+                    entrada_val = 1;
+                    break;
+                }
+                if (intentos_lec >= 3){
+                    printf("Haz superado el límite de 3 intentos inválidos. Cerrando el programa...\n");
+                    salida = 1;
+                    break;
+                }
+            }
+            if (salida){
+                break;
+            }
+            if (entrada_val){
+            *Lec = valor_temp;
                 
                 if (*Lec > 50.0f) {
                     printf("La lectura supera el umbral, wiu wiu.\n");
@@ -227,20 +302,51 @@ int main(){
                         nuevo_nodo->eventos = (Evento*)malloc(sizeof(Evento));
                         if (nuevo_nodo->eventos != NULL) {
                             nuevo_nodo->cantidad_eventos = 1;
-                            printf("Dime de que tipo de sensor tienes.\n");
-                            scanf("%s", nuevo_nodo->eventos[0].tipo_sensor);
-                            nuevo_nodo->eventos[0].valor = *Lec;
-                            printf ("Ingresa el tiempo de tu simulación (minutos): \n");
-                            scanf("%d", &nuevo_nodo->eventos[0].tiempo_simulado);
-                            nuevo_nodo->siguiente = lista;
-                            lista = nuevo_nodo;
-                            printf ("Ya quedo.\n");
+                            char tipo_ingresado[30];
+                            while(1){
+                                printf("Tipos de sensores disponibles: Presion, Aceite, Temperatura, Ruedas y Voltaje.\n");
+                                printf("Ingresa el tipo de sensor (sin espacios): ");
+                                scanf("%s", tipo_ingresado);
+                                while (getchar() != '\n');
+                                if (strcmp(tipo_ingresado, "Presion") == 0 ||strcmp(tipo_ingresado, "presion") == 0 || strcmp(tipo_ingresado, "Presión") == 0 || strcmp(tipo_ingresado, "presión") == 0){
+                                    strcpy(nuevo_nodo->eventos[0].tipo_sensor,"Presion");
+                                    break;
+                                } else if (strcmp(tipo_ingresado, "Aceite") == 0 ||strcmp(tipo_ingresado, "aceite") == 0){
+                                    strcpy(nuevo_nodo->eventos[0].tipo_sensor,"Aceite");
+                                    break;
+                            } else if (strcmp(tipo_ingresado, "Temperatura") == 0 ||strcmp(tipo_ingresado, "temperatura") == 0){
+                                    strcpy(nuevo_nodo->eventos[0].tipo_sensor,"Temperatura");
+                                    break;
+                            } else if (strcmp(tipo_ingresado, "Ruedas") == 0 ||strcmp(tipo_ingresado, "ruedas") == 0){
+                                    strcpy(nuevo_nodo->eventos[0].tipo_sensor,"Ruedas");
+                                    break;
+                            } else if (strcmp(tipo_ingresado, "Voltaje") == 0 ||strcmp(tipo_ingresado, "voltaje") == 0){
+                                    strcpy(nuevo_nodo->eventos[0].tipo_sensor,"Voltaje");
+                                    break;
+                            } else {
+                                printf("Tipo de sensor no válido. Intenta de nuevo.\n");
+                            }
                         }
-                    }
+                        nuevo_nodo->eventos[0].valor = *Lec;
+                        while (1){
+                            printf("Ingresa el tiempo de tu simulación (minutos): \n");
+                            if (scanf("%d", &nuevo_nodo->eventos[0].tiempo_simulado) == 1 && nuevo_nodo->eventos[0].tiempo_simulado >= 0){
+                                while (getchar() != '\n');
+                                break;
+                            }
+                            printf("Ingresa un número válido para los minutos.\n");
+                            while (getchar() != '\n');
+                        }
+                        nuevo_nodo->siguiente = lista;
+                        lista = nuevo_nodo;
+                        printf("Ya quedo.\n");
                 }
+            }
+        }
                 Lec++;
                 contador++;
                 printf("¡Lectura capturada!\n");
+    }
             } else {
                 printf("Se ha alcanzado el límite de lecturas.\n");
             }
@@ -273,20 +379,61 @@ int main(){
             if (lista == NULL) {
                 printf("No hay eventos registrados.\n");
             } else {
-                int op2;
+                int op2, intentos_op2 = 0;
+                while (1){
                 printf("1. Recorrer y mostrar eventos.\n");
                 printf("2. Buscar un evento por tipo de sensor.\n");
                 printf("3. Elimina un evento.\n");
                 printf("Ingresa tu opción: ");
-                scanf("%d", &op2);
+                if(scanf("%d", &op2) != 1 || op2 < 1 || op2 > 3){
+                    intentos_op2++;
+                    printf("Opción no válida. Ingresa 1, 2 o 3.\n");
+                    while (getchar() != '\n');
+                    if (intentos_op2 >= 3){
+                        printf("Haz superado el límite de 3 intentos inválidos. Cerrando el programa...\n");
+                        salida = 1;
+                        break;
+                    }
+                } else {
+                    while (getchar() != '\n');
+                    break;
+                }
+            }
+            if (salida){
+                break;
+            }
 
                 if (op2 == 1) {
                     eventoRe(lista, 1);
                     
                 }else if (op2 == 2) {
-                    char buscar_tipo[20];
-                    printf("Ingresa el tipo de sensor a buscar: \n");
-                    scanf("%s", buscar_tipo);
+                    char buscar_tipo[20], entrada_tipo[20];
+                    int tipo_valido = 0;
+                    while (!tipo_valido){
+                        printf("Tipos disponibles: Presión, Aceite, Temperatura, Ruedas y Voltaje. \n");
+                    printf("Ingresa el tipo de sensor a buscar (sin espacios): \n");
+                    scanf("%s", entrada_tipo);
+                    while (getchar() != '\n');
+                    if (strcmp(entrada_tipo, "Presion") == 0 || strcmp(entrada_tipo, "presion") == 0 ||
+                            strcmp(entrada_tipo, "Presión") == 0 || strcmp(entrada_tipo, "presión") == 0) {
+                            strcpy(buscar_tipo, "Presion");
+                            tipo_valido = 1;
+                        } else if (strcmp(entrada_tipo, "Aceite") == 0 || strcmp(entrada_tipo, "aceite") == 0) {
+                            strcpy(buscar_tipo, "Aceite");
+                            tipo_valido = 1;
+                        } else if (strcmp(entrada_tipo, "Temperatura") == 0 || strcmp(entrada_tipo, "temperatura") == 0) {
+                            strcpy(buscar_tipo, "Temperatura");
+                            tipo_valido = 1;
+                        } else if (strcmp(entrada_tipo, "Ruedas") == 0 || strcmp(entrada_tipo, "ruedas") == 0) {
+                            strcpy(buscar_tipo, "Ruedas");
+                            tipo_valido = 1;
+                        } else if (strcmp(entrada_tipo, "Voltaje") == 0 || strcmp(entrada_tipo, "voltaje") == 0) {
+                            strcpy(buscar_tipo, "Voltaje");
+                            tipo_valido = 1;
+                        } else {
+                            printf("Tipo de sensor no válido. Intenta de nuevo.\n");
+                        }
+                    }
 
                     Grupo* actual = lista;
                     int encontrado = 0;
@@ -303,10 +450,35 @@ int main(){
                     if (encontrado == 0) {
                         printf("No se encontraron eventos con el tipo '%s'.\n", buscar_tipo);
                     }
-                } else if (op2 == 3) {
-                    char eliminar_tipo[20];
-                    printf("Ingresa el tipo de sensor del evento a eliminar: \n");
-                    scanf("%s", eliminar_tipo);
+} else if (op2 == 3) {
+                    char eliminar_tipo[20], entrada_tipo[30];
+                    int tipo_valido = 0;
+                    while (!tipo_valido){
+                        printf("Tipos disponibles: Presion, Aceite, Temperatura, Ruedas, Voltaje.\n");
+                        printf("Ingresa el tipo de sensor del evento a eliminar: \n");
+                        scanf("%29s", entrada_tipo);
+                        while (getchar() != '\n');
+
+                        if (strcmp(entrada_tipo, "Presion") == 0 || strcmp(entrada_tipo, "presion") == 0 ||
+                            strcmp(entrada_tipo, "Presión") == 0 || strcmp(entrada_tipo, "presión") == 0) {
+                            strcpy(eliminar_tipo, "Presion");
+                            tipo_valido = 1;
+                        } else if (strcmp(entrada_tipo, "Aceite") == 0 || strcmp(entrada_tipo, "aceite") == 0) {
+                            strcpy(eliminar_tipo, "Aceite");
+                            tipo_valido = 1;
+                        } else if (strcmp(entrada_tipo, "Temperatura") == 0 || strcmp(entrada_tipo, "temperatura") == 0) {
+                            strcpy(eliminar_tipo, "Temperatura");
+                            tipo_valido = 1;
+                        } else if (strcmp(entrada_tipo, "Ruedas") == 0 || strcmp(entrada_tipo, "ruedas") == 0) {
+                            strcpy(eliminar_tipo, "Ruedas");
+                            tipo_valido = 1;
+                        } else if (strcmp(entrada_tipo, "Voltaje") == 0 || strcmp(entrada_tipo, "voltaje") == 0) {
+                            strcpy(eliminar_tipo, "Voltaje");
+                            tipo_valido = 1;
+                        } else {
+                            printf("Tipo de sensor no válido. Intenta de nuevo.\n");
+                        }
+                    }
 
                     Grupo* actual = lista;
                     Grupo* anterior = NULL;
@@ -315,35 +487,46 @@ int main(){
                     while (actual != NULL) {
                         if (strcmp(actual->eventos[0].tipo_sensor, eliminar_tipo) == 0) {
                             char confi[10];
-                            printf("¿Estas seguro de querer eliminar el evento del sensor '%s'? (s/n): ", eliminar_tipo);
-                            scanf("%s", confi);
-                            if (strcmp(confi, "s") != 0 && strcmp(confi, "S") != 0 || strcmp(confi, "si") != 0 && strcmp(confi, "SI") != 0){
-                                if (anterior == NULL){
-                                    lista = actual->siguiente;
+                            while (1){
+                                printf("¿Estas seguro de querer eliminar el evento del sensor '%s'? (s/n): ", eliminar_tipo);
+                                scanf("%s", confi);
+                                while (getchar() != '\n');
+
+                                if (strcmp(confi, "s") == 0 || strcmp(confi, "S") == 0 ||
+                                    strcmp(confi, "si") == 0 || strcmp(confi, "SI") == 0 ||
+                                    strcmp(confi, "Si") == 0) {
+                                    if (anterior == NULL){
+                                        lista = actual->siguiente;
+                                    } else {
+                                        anterior->siguiente = actual->siguiente;
+                                    }
+                                    free(actual->eventos);
+                                    free(actual);
+                                    printf("Evento eliminado.\n");
+                                    eliminado = 1;
+                                    break;
+                                } else if (strcmp(confi, "n") == 0 || strcmp(confi, "N") == 0 ||
+                                           strcmp(confi, "no") == 0 || strcmp(confi, "No") == 0 ||
+                                           strcmp(confi, "NO") == 0) {
+                                    printf("Eliminación cancelada.\n");
+                                    eliminado = 1;
+                                    break;
                                 } else {
-                                    anterior->siguiente = actual->siguiente;
+                                    printf("Ingresa algo valido.\n");
                                 }
-                            free(actual->eventos);
-                            free(actual);
-                            eliminado = 1;
-                            printf("Evento eliminado.\n");
-                            } else {
-                                printf("Eliminación cancelada.\n");
-                                eliminado = 1;
                             }
-                            break; 
+                            break;
                         }
-                        
+
                         anterior = actual;
                         actual = actual->siguiente;
                     }
-                    
+
                     if (!eliminado){
                         printf("No se encontro ningun evento para eliminar.\n");
                     }
                 }
             }
-        
         } else if (opcion == 4) {
             char nombre_comando[50];
 
@@ -392,8 +575,22 @@ int main(){
                 
             } else{
                 eventoRe(lista, 1);
+            int c_presion = 0, c_aceite = 0, c_temp = 0, c_ruedas = 0, c_voltaje = 0;
+                Grupo* aux_rep = lista;
+                while (aux_rep != NULL) {
+                    for (int i = 0; i < aux_rep->cantidad_eventos; i++) {
+                        if (strcmp(aux_rep->eventos[i].tipo_sensor, "Presion") == 0) c_presion++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Aceite") == 0) c_aceite++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Temperatura") == 0) c_temp++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Ruedas") == 0) c_ruedas++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Voltaje") == 0) c_voltaje++;
+                    }
+                    aux_rep = aux_rep->siguiente;
+                }
+                printf("\nTotal por tipo de sensor:\n");
+                printf("Presion: %d | Aceite: %d | Temperatura: %d | Ruedas: %d | Voltaje: %d\n",
+                       c_presion, c_aceite, c_temp, c_ruedas, c_voltaje);
             }
-
         } else if (opcion == 7) {
 
             float cofi;
@@ -408,6 +605,8 @@ int main(){
         } else if (opcion == 0) {
 
             printf("Saliendo del programa...\n");
+            salida = 1;
+            break;
 
         }else {
             intentos_invalidos++;
@@ -431,11 +630,28 @@ int main(){
             printf("\nHistorial de Alertas\n");
             if (lista == NULL) {
                 printf("No hay alertas registradas.\n");
+                
             } else{
                 eventoRe(lista, 1);
+            int c_presion = 0, c_aceite = 0, c_temp = 0, c_ruedas = 0, c_voltaje = 0;
+                Grupo* aux_rep = lista;
+                while (aux_rep != NULL) {
+                    for (int i = 0; i < aux_rep->cantidad_eventos; i++) {
+                        if (strcmp(aux_rep->eventos[i].tipo_sensor, "Presion") == 0) c_presion++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Aceite") == 0) c_aceite++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Temperatura") == 0) c_temp++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Ruedas") == 0) c_ruedas++;
+                        else if (strcmp(aux_rep->eventos[i].tipo_sensor, "Voltaje") == 0) c_voltaje++;
+                    }
+                    aux_rep = aux_rep->siguiente;
+                }
+                printf("\nTotal por tipo de sensor:\n");
+                printf("Presion: %d | Aceite: %d | Temperatura: %d | Ruedas: %d | Voltaje: %d\n",
+                       c_presion, c_aceite, c_temp, c_ruedas, c_voltaje);
+                 }
             }
-                break;
-            }
+            salida = 1;
+            break;
         }
 
     } while (!salida);
